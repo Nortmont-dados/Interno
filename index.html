@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerenciamento de Projeto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --surface:#FFFFFF;
+    --surface-alt:#E0EEE7;
+    --line:#DCE3E0;
+    --line-soft:#E6EBE9;
+    --ink:#130F10;
+    --ink-soft:#5C6663;
+    --ink-faint:#8B9793;
+    --pine:#0F4245;
+    --pine-dark:#011E3C;
+    --pine-soft:#D7E7E3;
+    --accent:#A8CCA8;
+    --amber:#C58B2A;
+    --amber-soft:#F3E3C6;
+    --ochre:#C1572D;
+    --ochre-soft:#F2DACD;
+    --brick:#B33A3A;
+    --brick-soft:#F3D6D6;
+    --slate:#3F598C;
+    --slate-soft:#DCE3EF;
+    --radius:14px;
+    --shadow: 0 2px 6px rgba(1,30,60,0.06), 0 10px 28px rgba(1,30,60,0.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Montserrat',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Montserrat',sans-serif;
+    font-weight:600;
+    letter-spacing:-0.02em;
+  }
+  .mono{font-variant-numeric:tabular-nums;letter-spacing:0;}
+  button{font-family:inherit;cursor:pointer;}
+  input,textarea,select{font-family:inherit;}
+
+  .app{ display:flex; min-height:100vh; }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    width:270px; flex:0 0 270px;
+    background:var(--pine-dark); color:#EAEFEC;
+    padding:22px 16px 24px;
+    display:flex; flex-direction:column; gap:20px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    padding:2px 4px 10px; border-bottom:1px solid rgba(234,239,236,0.12);
+  }
+  .brand-mark{
+    width:38px;height:26px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .brand-mark img{width:100%;height:100%;object-fit:contain;display:block;}
+  .brand-text h1{font-size:16px;margin:0;color:#fff;font-weight:600;}
+  .brand-text span{font-size:11px;color:#AFC0BA;}
+
+  .global-nav-btn{
+    display:flex;align-items:center;justify-content:space-between;
+    width:100%;padding:0 2px;background:none;border:none;
+    font-size:11px;text-transform:uppercase;letter-spacing:0.08em;
+    color:#9FB3AC;font-weight:600;cursor:pointer;
+  }
+  .global-nav-btn:hover{color:#EAEFEC;}
+  .global-nav-btn.active{color:var(--accent);}
+  .global-nav-btn .count{
+    font-variant-numeric:tabular-nums;font-size:11px;font-weight:600;
+    background:rgba(255,255,255,0.14);color:#EAEFEC;padding:1px 8px;border-radius:20px;
+  }
+  .global-nav-btn.active .count{background:rgba(168,204,168,0.2);color:var(--accent);}
+
+  .side-section{display:flex;flex-direction:column;gap:8px;}
+  .side-header{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:11px;text-transform:uppercase;letter-spacing:0.08em;
+    color:#9FB3AC;font-weight:600;padding:0 2px;
+  }
+  .side-add{
+    background:none;border:none;color:#EAEFEC;
+    font-size:16px;line-height:1;width:22px;height:22px;
+    border-radius:6px;display:flex;align-items:center;justify-content:center;
+    transition:background .15s;
+  }
+  .side-add:hover{background:rgba(234,239,236,0.14);}
+
+  .project-list{display:flex;flex-direction:column;gap:3px;}
+  .project-tab{
+    position:relative;
+    display:flex;align-items:center;gap:9px;
+    padding:9px 10px 9px 12px;
+    border-radius:0 8px 8px 0;
+    border-left:3px solid transparent;
+    color:#D7E0DB;
+    font-size:13.5px;font-weight:500;
+    background:transparent;
+    cursor:pointer;
+    transition:background .15s;
+    text-align:left;
+    width:100%;
+    border-top:none;border-right:none;border-bottom:none;
+  }
+  .project-tab:hover{background:rgba(234,239,236,0.08);}
+  .project-tab.active{background:rgba(234,239,236,0.13);color:#fff;border-left-color:var(--accent);}
+  .project-dot{width:9px;height:9px;border-radius:2px;flex:none;}
+  .project-tab .pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+
+  .people-list{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow-y:auto;}
+  .person-row{
+    display:flex;align-items:center;gap:8px;
+    padding:6px 8px;border-radius:7px;font-size:13px;color:#D7E0DB;
+    cursor:pointer;
+  }
+  .person-row:hover{background:rgba(234,239,236,0.08);}
+  .avatar{
+    width:22px;height:22px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:700;color:#1a1a1a;
+    font-family:'Montserrat',sans-serif;
+  }
+  .empty-side-note{font-size:12px;color:#8CA09A;padding:4px 4px;line-height:1.5;}
+
+  /* ---------- MAIN ---------- */
+  .main{ flex:1; min-width:0; padding:30px 40px 60px; overflow-y:auto; }
+
+  .btn{
+    border-radius:999px;border:1.5px solid var(--line);
+    background:var(--surface);color:var(--ink);
+    font-size:13.5px;font-weight:500;padding:9px 18px;
+    display:inline-flex;align-items:center;gap:6px;
+    transition:transform .1s, box-shadow .15s, border-color .15s;
+  }
+  .btn:hover{border-color:var(--pine);box-shadow:var(--shadow);}
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--pine-dark);border-color:var(--pine-dark);color:#fff;}
+  .btn-primary:hover{background:var(--pine);border-color:var(--pine);}
+  .btn-ghost{border-color:transparent;background:transparent;}
+  .btn-ghost:hover{background:var(--surface-alt);border-color:var(--surface-alt);}
+  .btn-danger{color:var(--brick);}
+  .btn-sm{padding:7px 14px;font-size:12.5px;}
+
+  .toolbar-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+  .view-toggle{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;flex:none;}
+  .view-toggle button{border:none;background:var(--surface);padding:8px 16px;font-size:12.5px;font-weight:500;color:var(--ink-soft);}
+  .view-toggle button.active{background:var(--pine);color:#fff;}
+
+  /* project header */
+  .project-topbar, .tasks-topbar{
+    background:var(--pine-dark);
+    border-radius:var(--radius);
+    padding:24px 28px 16px;
+    margin-bottom:24px;
+  }
+  .project-header{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
+    margin-bottom:0;
+  }
+  .project-title-row{display:flex;align-items:center;gap:12px;}
+  .project-swatch{width:14px;height:34px;border-radius:4px;flex:none;}
+  .project-header h2{font-size:24px;margin:0 0 4px;color:#fff;}
+  .project-header .desc{color:#B9C8C2;font-size:13.5px;max-width:560px;line-height:1.5;}
+  .project-topbar .btn-ghost, .tasks-topbar .btn-ghost{color:#fff;border-color:rgba(255,255,255,0.28);}
+  .project-topbar .btn-ghost:hover, .tasks-topbar .btn-ghost:hover{background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.4);}
+  .project-topbar .btn-danger{color:#F0AFA4;}
+
+  .stat-row{display:flex;gap:0;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .stat-chip{padding:10px 20px 10px 0;margin-right:20px;border-right:1px solid var(--line);min-width:auto;}
+  .stat-chip:last-child{border-right:none;margin-right:0;}
+  .stat-chip .num{font-family:'Montserrat',sans-serif;font-size:19px;font-weight:700;}
+  .stat-chip .lbl{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em;font-weight:500;}
+  .tasks-topbar .toolbar-row{margin-bottom:18px;}
+  .tasks-topbar h2{color:#fff;margin:0 0 4px;}
+  .tasks-topbar .toolbar-row > div:first-child > div{color:#B9C8C2;}
+  .tasks-topbar .view-toggle{border-color:rgba(255,255,255,0.3);}
+  .tasks-topbar .stat-row{border-top-color:rgba(255,255,255,0.2);border-bottom-color:rgba(255,255,255,0.2);}
+  .tasks-topbar .stat-chip{border-right-color:rgba(255,255,255,0.2);}
+  .tasks-topbar .stat-chip .num{color:#fff;}
+  .tasks-topbar .stat-chip .lbl{color:#B9C8C2;}
+
+  .tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin:22px 0 20px;}
+  .tab-btn{background:none;border:none;padding:9px 4px;margin-right:18px;font-size:13.5px;font-weight:600;color:var(--ink-faint);border-bottom:2px solid transparent;}
+  .tab-btn.active{color:var(--pine);border-bottom-color:var(--pine);}
+  .project-topbar .tabs{border-bottom-color:rgba(255,255,255,0.2);margin:20px 0 0;padding-bottom:0;}
+  .project-topbar .tab-btn{color:#9FB3AC;}
+  .project-topbar .tab-btn.active{color:#fff;border-bottom-color:var(--accent);}
+
+
+  /* forms */
+  .task-form{
+    display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+    background:var(--surface);border:1.5px solid var(--line);
+    border-radius:var(--radius);padding:12px;margin-bottom:12px;
+  }
+  .task-form input[type=text]{flex:1 1 220px;min-width:160px;}
+  .field{border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-size:13px;color:var(--ink);}
+  .field:focus{outline:2px solid var(--pine-soft);border-color:var(--pine);}
+
+  /* filter bar */
+  .filter-bar{
+    display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+    background:var(--surface-alt);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:10px 12px;margin-bottom:16px;
+  }
+  .filter-bar .field{background:var(--surface);min-width:112px;}
+  .filter-label{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-right:-2px;}
+  .clear-btn{margin-left:auto;}
+
+  .task-list{display:flex;flex-direction:column;border-top:1px solid var(--line);}
+  .task-row{
+    display:flex;align-items:center;gap:10px;
+    background:transparent;border:none;
+    border-bottom:1px solid var(--line);
+    border-left:3px solid var(--slate);
+    padding:11px 10px;
+    flex-wrap:wrap;
+    transition:background .15s;
+  }
+  .task-row:hover{background:var(--surface-alt);}
+  .task-row.p-baixa{border-left-color:var(--slate);}
+  .task-row.p-media{border-left-color:var(--amber);}
+  .task-row.p-alta{border-left-color:var(--ochre);}
+  .task-row.p-urgente{border-left-color:var(--brick);}
+  .task-row.done{opacity:.6;}
+  .task-title{font-size:14px;font-weight:600;}
+  .task-title.strike{text-decoration:line-through;color:var(--ink-faint);}
+  .task-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .assignee-badge{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);}
+  .date-badge{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+  .date-badge.overdue{color:var(--brick);font-weight:600;}
+  .hours-badge{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:3px;}
+  .pill-select{border-radius:999px;border:1px solid transparent;font-size:11.5px;font-weight:700;padding:5px 10px;text-transform:uppercase;letter-spacing:.05em;}
+  .pr-baixa{background:var(--slate-soft);color:#2A3E63;}
+  .pr-media{background:var(--amber-soft);color:#7A5619;}
+  .pr-alta{background:var(--ochre-soft);color:#8A3D1E;}
+  .pr-urgente{background:var(--brick-soft);color:#7C2626;}
+  .st-a_fazer{background:var(--surface-alt);color:var(--ink-soft);}
+  .st-em_andamento{background:var(--pine-soft);color:var(--pine-dark);}
+  .st-concluida{background:#DCEFE5;color:#1E6B4D;}
+  .proj-badge{
+    display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;
+    border-radius:999px;padding:3px 9px;
+  }
+
+  .row-actions{display:flex;gap:4px;margin-left:auto;}
+  .icon-btn{background:none;border:none;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--ink-faint);}
+  .icon-btn:hover{background:var(--surface-alt);color:var(--ink);}
+
+  .empty-block{text-align:center;padding:50px 20px;color:var(--ink-soft);font-size:13.5px;border:1px dashed var(--line);border-radius:var(--radius);}
+
+  /* kanban */
+  .kanban-board{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding-bottom:8px;}
+  .kanban-col{flex:1 1 260px;min-width:250px;background:var(--surface-alt);border-radius:14px;padding:12px;}
+  .kanban-col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px;}
+  .kanban-col-head .title{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);}
+  .kanban-col-head .count{font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--ink-faint);}
+  .kanban-card{background:var(--surface);border:1.5px solid var(--line);border-left:4px solid var(--slate);border-radius:10px;padding:10px 11px;margin-bottom:9px;}
+  .kanban-card.p-baixa{border-left-color:var(--slate);}
+  .kanban-card.p-media{border-left-color:var(--amber);}
+  .kanban-card.p-alta{border-left-color:var(--ochre);}
+  .kanban-card.p-urgente{border-left-color:var(--brick);}
+  .kanban-card .title{font-size:13.5px;font-weight:600;margin-bottom:8px;}
+  .kanban-card .foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11.5px;}
+  .kanban-card .card-actions{display:flex;gap:2px;justify-content:flex-end;margin-top:8px;}
+
+  /* equipe */
+  .team-grid{display:flex;flex-direction:column;max-width:420px;border-top:1px solid var(--line);}
+  .team-item{display:flex;align-items:center;gap:10px;background:transparent;border:none;border-bottom:1px solid var(--line);padding:10px 4px;}
+  .team-item .name{flex:1;font-size:13.5px;font-weight:500;}
+  .checkbox-row{display:flex;align-items:center;gap:9px;}
+
+  /* notas */
+  .note-form{
+    background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px;
+  }
+  .note-form-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .note-form textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:13.5px;background:var(--bg);resize:vertical;}
+  .note-items{display:flex;flex-direction:column;border-top:1px solid var(--line);}
+  .note-item{background:transparent;border:none;border-bottom:1px solid var(--line);padding:14px 4px;}
+  .note-item-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;}
+  .note-item-who{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-soft);}
+  .note-item-date{font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--ink-faint);}
+  .note-item-text{font-size:13.5px;line-height:1.6;white-space:pre-wrap;}
+
+  /* modal */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(1,30,60,0.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .modal{background:var(--surface);border-radius:14px;width:100%;max-width:440px;padding:24px;box-shadow:0 24px 60px rgba(1,30,60,0.22);max-height:88vh;overflow-y:auto;}
+  .modal h3{margin:0 0 16px;font-size:17px;}
+  .form-group{margin-bottom:14px;}
+  .form-group label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em;}
+  .form-group input[type=text], .form-group input[type=date], .form-group textarea, .form-group select{
+    width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px;background:var(--bg);color:var(--ink);
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus{outline:2px solid var(--pine-soft);border-color:var(--pine);}
+  .form-group textarea{min-height:70px;resize:vertical;}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;}
+  .swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;}
+  .swatch.selected{border-color:var(--ink);}
+  .modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:20px;}
+  .modal-actions-right{display:flex;gap:8px;}
+  .checklist{display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;border:1.5px solid var(--line);border-radius:10px;padding:8px;}
+  .checklist label{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 2px;}
+  .save-indicator{font-size:11.5px;color:var(--ink-faint);margin-top:8px;}
+
+  .photo-upload-row{display:flex;align-items:center;gap:14px;}
+  .photo-upload-row input[type=file]{font-size:12px;max-width:200px;}
+  .logo-preview-square{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;}
+  .logo-placeholder-square{
+    width:56px;height:56px;border-radius:12px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Montserrat',sans-serif;font-weight:700;font-size:20px;color:#fff;
+  }
+
+  /* informações do projeto */
+  .info-section{margin-bottom:24px;}
+  .info-section h3{font-size:12.5px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-weight:700;}
+  .info-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .info-section-head h3{margin:0;}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;}
+  .info-grid .form-group{margin-bottom:0;}
+  .list-editor{display:flex;flex-direction:column;max-width:640px;border-top:1px solid var(--line);}
+  .list-row{display:flex;gap:8px;align-items:center;background:transparent;border:none;border-bottom:1px solid var(--line);padding:10px 4px;flex-wrap:wrap;}
+  .list-row .field{flex:1 1 150px;}
+  .entry-card{background:transparent;border:none;border-bottom:1px solid var(--line);padding:14px 4px;display:flex;flex-direction:column;gap:8px;max-width:640px;}
+  .entry-card-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .entry-card-top input.field:first-child{flex:1 1 160px;}
+  .entry-card-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .entry-card-row .field{flex:1 1 140px;}
+  .entry-card textarea.field{width:100%;min-height:50px;resize:vertical;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:13px;}
+  .signal-form{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+  .signal-current-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid;border-radius:999px;padding:8px 14px;font-size:13px;margin-bottom:14px;}
+  .signal-dot{width:10px;height:10px;border-radius:50%;flex:none;}
+  .signal-history{display:flex;flex-direction:column;max-width:420px;border-top:1px solid var(--line);}
+  .signal-history-row{display:flex;align-items:center;gap:10px;background:transparent;border:none;border-bottom:1px solid var(--line);padding:9px 4px;}
+  .signal-history-label{font-size:13px;font-weight:600;flex:1;}
+  .recur-until-wrap{display:inline-flex;align-items:center;gap:6px;}
+
+  .sync-badge{
+    position:fixed; right:16px; bottom:16px; z-index:60;
+    font-size:12px; font-weight:500; padding:7px 14px; border-radius:999px;
+    display:none; align-items:center; gap:7px;
+    background:var(--surface); border:1.5px solid var(--line); color:var(--ink-soft);
+    box-shadow:var(--shadow);
+  }
+  .sync-badge.show{display:inline-flex;}
+  .sync-badge .dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--ink-faint);}
+  .sync-badge.syncing .dot{background:var(--amber);}
+  .sync-badge.synced .dot{background:#2F8F6E;}
+  .sync-badge.error .dot{background:var(--brick);color:var(--brick);}
+
+  @media (max-width:600px){ .info-grid{grid-template-columns:1fr;} }
+
+  @media (max-width:780px){
+    .app{flex-direction:column;}
+    .sidebar{width:100%;flex:none;}
+    .main{padding:22px 18px 50px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><img src="data:image/png;base64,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" alt="Logo"></div>
+      <div class="brand-text"><h1>Gerenciamento de Projeto</h1></div>
+    </div>
+
+    <button class="global-nav-btn" id="navGlobalTasks">
+      <span>Tarefas</span>
+      <span class="count" id="globalTaskCount">0</span>
+    </button>
+
+    <div class="side-section">
+      <div class="side-header"><span>Projetos</span><button class="side-add" id="btnNewProject" title="Novo projeto">+</button></div>
+      <div class="project-list" id="projectList"></div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-header"><span>Pessoas</span><button class="side-add" id="btnNewPerson" title="Nova pessoa">+</button></div>
+      <div class="people-list" id="peopleList"></div>
+    </div>
+  </aside>
+
+  <main class="main" id="main"></main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="syncBadge" class="sync-badge"><span class="dot"></span>Sincronizado com a planilha</div>
+
+<script>
+/* ---------------- estado ---------------- */
+let state = { people: [], projects: [], tasks: [] };
+let mainView = 'tasks';        // 'tasks' | 'project'
+let activeProjectId = null;
+let activeTab = 'tarefas';     // tarefas | equipe | notas
+let loaded = false;
+let saveTimer = null;
+
+let globalTaskUI = { filters:{ projectId:'', assignee:'', priority:'', status:'', dateFrom:'', dateTo:'' }, view:'lista' };
+let projectTaskUIMap = {};
+let projectNotesUIMap = {};
+
+const PALETTE = ['#0F4245','#011E3C','#3F598C','#173164','#A8CCA8','#C58B2A','#B33A3A','#2F8F6E'];
+const PRIORITIES = [ {v:'baixa', l:'Baixa'}, {v:'media', l:'Média'}, {v:'alta', l:'Alta'}, {v:'urgente', l:'Urgente'} ];
+const STATUSES = [ {v:'a_fazer', l:'A fazer'}, {v:'em_andamento', l:'Em andamento'}, {v:'concluida', l:'Concluída'} ];
+const MONTHS = [ {v:'01',l:'Jan'},{v:'02',l:'Fev'},{v:'03',l:'Mar'},{v:'04',l:'Abr'},{v:'05',l:'Mai'},{v:'06',l:'Jun'},
+                  {v:'07',l:'Jul'},{v:'08',l:'Ago'},{v:'09',l:'Set'},{v:'10',l:'Out'},{v:'11',l:'Nov'},{v:'12',l:'Dez'} ];
+const SIGNAL_COLORS = [ {v:'verde', l:'Verde', hex:'#2F8F6E'}, {v:'amarelo', l:'Amarelo', hex:'#C58B2A'}, {v:'vermelho', l:'Vermelho', hex:'#B33A3A'} ];
+const RECUR_OPTIONS = [
+  {v:'none', l:'Não repetir'},
+  {v:'diaria', l:'Diariamente'},
+  {v:'semanal', l:'Semanalmente (mesmo dia da semana)'},
+  {v:'mensal', l:'Mensalmente (mesmo dia do mês)'},
+  {v:'anual', l:'Anualmente'}
+];
+function signalMeta(v){ return SIGNAL_COLORS.find(s=>s.v===v) || SIGNAL_COLORS[0]; }
+function generateOccurrenceDates(startDate, type, until){
+  if(!startDate) return [null];
+  if(!type || type==='none' || !until) return [startDate];
+  const dates = [];
+  let cur = new Date(startDate+'T00:00:00');
+  const end = new Date(until+'T00:00:00');
+  let count = 0;
+  while(cur <= end && count < 366){
+    dates.push(cur.toISOString().slice(0,10));
+    count++;
+    if(type==='diaria') cur.setDate(cur.getDate()+1);
+    else if(type==='semanal') cur.setDate(cur.getDate()+7);
+    else if(type==='mensal') cur.setMonth(cur.getMonth()+1);
+    else if(type==='anual') cur.setFullYear(cur.getFullYear()+1);
+    else break;
+  }
+  return dates.length ? dates : [startDate];
+}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function today(){ return new Date().toISOString().slice(0,10); }
+
+/* ---------------- conexão com o banco de dados (Google Sheets via Apps Script) ---------------- */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwofm6PyfdrsJBgQHViRcUQsub68cGNln4LLcS0SJi9OXpuTa3XQF4Xhmn96JMJu7Q/exec';
+
+// snapshot da última versão de cada "tabela" que sabemos estar salva na planilha —
+// usado para descobrir o que mudou e mandar só o necessário (upsert/delete por linha).
+let remoteSnapshot = { Pessoas:[], Projetos:[], Tarefas:[], Notas:[], Clientes:[], Contatos:[], Sistemas:[], Bancos:[], Sinaleira:[] };
+let syncInProgress = false;
+let pendingSave = false;
+
+async function apiGet(action){
+  const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`);
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+async function apiPost(payload){
+  // Content-Type text/plain evita que o navegador dispare um preflight (OPTIONS),
+  // que o Apps Script não responde — é assim que a Web App aceita chamadas de outra origem.
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+function setSyncStatus(status){
+  const el = document.getElementById('syncBadge');
+  if(!el) return;
+  clearTimeout(setSyncStatus._t);
+  const labels = { syncing:'Sincronizando…', synced:'Sincronizado com a planilha', error:'Erro ao sincronizar — tentando de novo' };
+  el.className = 'sync-badge show ' + status;
+  el.innerHTML = `<span class="dot"></span>${labels[status]||''}`;
+  if(status==='synced'){ setSyncStatus._t = setTimeout(()=>el.classList.remove('show'), 2000); }
+}
+
+/* transforma o state (aninhado) nas linhas planas de cada aba da planilha */
+function flattenPessoas(){
+  return state.people.map(p=>({ id:p.id, name:p.name||'', color:p.color||'', photo:p.photo||'' }));
+}
+function flattenProjetos(){
+  return state.projects.map(p=>({
+    id:p.id, name:p.name||'', description:p.description||'', color:p.color||'', logo:p.logo||'',
+    teamIds:(p.teamIds||[]).join(','), startDate:(p.info&&p.info.startDate)||''
+  }));
+}
+function flattenTarefas(){
+  return state.tasks.map(t=>({
+    id:t.id, projectId:t.projectId||'', title:t.title||'', assigneeId:t.assigneeId||'',
+    dueDate:t.dueDate||'', priority:t.priority||'', status:t.status||'',
+    estimatedHours:(t.estimatedHours===null||t.estimatedHours===undefined||t.estimatedHours==='')?'':t.estimatedHours
+  }));
+}
+function flattenNotas(){
+  const rows = [];
+  state.projects.forEach(p=> (p.noteItems||[]).forEach(n=>{
+    rows.push({ id:n.id, projectId:p.id, date:n.date||'', authorId:n.authorId||'', text:n.text||'' });
+  }));
+  return rows;
+}
+function flattenClientes(){
+  const rows = [];
+  state.projects.forEach(p=> ((p.info&&p.info.clients)||[]).forEach(c=>{
+    rows.push({ id:c.id, projectId:p.id, name:c.name||'', role:c.role||'', email:c.email||'', phone:c.phone||'', birthday:c.birthday||'' });
+  }));
+  return rows;
+}
+function flattenContatos(){
+  const rows = [];
+  state.projects.forEach(p=> ((p.info&&p.info.contacts)||[]).forEach(c=>{
+    rows.push({ id:c.id, projectId:p.id, name:c.name||'', role:c.role||'', email:c.email||'', phone:c.phone||'', birthday:c.birthday||'', obs:c.obs||'' });
+  }));
+  return rows;
+}
+function flattenSistemas(){
+  const rows = [];
+  state.projects.forEach(p=> ((p.info&&p.info.systems)||[]).forEach(s=>{
+    rows.push({ id:s.id, projectId:p.id, name:s.name||'', url:s.url||'', login:s.login||'', password:s.password||'', description:s.description||'', obs:s.obs||'' });
+  }));
+  return rows;
+}
+function flattenBancos(){
+  const rows = [];
+  state.projects.forEach(p=> ((p.info&&p.info.banks)||[]).forEach(b=>{
+    rows.push({ id:b.id, projectId:p.id, bankName:b.bankName||'', agency:b.agency||'', account:b.account||'', unit:b.unit||'' });
+  }));
+  return rows;
+}
+function flattenSinaleira(){
+  const rows = [];
+  state.projects.forEach(p=> ((p.info&&p.info.signals)||[]).forEach(s=>{
+    rows.push({ id:s.id, projectId:p.id, color:s.color||'', date:s.date||'' });
+  }));
+  return rows;
+}
+function buildAllTables(){
+  return {
+    Pessoas: flattenPessoas(), Projetos: flattenProjetos(), Tarefas: flattenTarefas(), Notas: flattenNotas(),
+    Clientes: flattenClientes(), Contatos: flattenContatos(), Sistemas: flattenSistemas(),
+    Bancos: flattenBancos(), Sinaleira: flattenSinaleira()
+  };
+}
+
+/* compara a tabela atual com o último snapshot sincronizado e devolve as operações necessárias */
+function diffTable(name, currentRecords){
+  const prevMap = new Map((remoteSnapshot[name]||[]).map(r=>[String(r.id), r]));
+  const curMap = new Map(currentRecords.map(r=>[String(r.id), r]));
+  const ops = [];
+  curMap.forEach((rec, id)=>{
+    const prev = prevMap.get(id);
+    if(!prev || JSON.stringify(prev) !== JSON.stringify(rec)) ops.push({ type:'upsert', sheet:name, record:rec });
+  });
+  prevMap.forEach((rec, id)=>{ if(!curMap.has(id)) ops.push({ type:'delete', sheet:name, id }); });
+  return ops;
+}
+
+/* fotos/logos ficam em base64 (data:...) até serem salvas; antes de sincronizar,
+   sobem pro Drive e o campo passa a guardar só a URL (evita estourar a célula da planilha) */
+async function uploadPendingImages(){
+  const targets = [];
+  state.people.forEach(p=>{ if(p.photo && typeof p.photo==='string' && p.photo.startsWith('data:')) targets.push([p,'photo']); });
+  state.projects.forEach(p=>{ if(p.logo && typeof p.logo==='string' && p.logo.startsWith('data:')) targets.push([p,'logo']); });
+  for(const [obj, field] of targets){
+    const match = /^data:(.*?);base64,(.*)$/.exec(obj[field]);
+    if(!match) continue;
+    try{
+      const res = await apiPost({ action:'uploadImage', filename: field+'_'+uid()+'.png', mimeType: match[1], base64: match[2] });
+      if(res && res.ok && res.url) obj[field] = res.url;
+    }catch(e){ console.error('Falha ao enviar imagem', e); }
+  }
+}
+
+/* ---------------- storage ---------------- */
+async function loadState(){
+  try{
+    const resp = await apiGet('getAll');
+    if(!resp || !resp.ok) throw new Error((resp && resp.error) || 'resposta inválida do servidor');
+    state = resp.data;
+  }catch(e){
+    console.error('Falha ao carregar dados da planilha', e);
+    setSyncStatus('error');
+    document.getElementById('main').innerHTML = `
+      <div class="empty-block" style="margin-top:60px;">
+        Não foi possível conectar à planilha (banco de dados).<br>
+        Confira sua internet e se a Web App do Apps Script está publicada, depois tente de novo.<br><br>
+        <button class="btn btn-primary btn-sm" onclick="location.reload()">Tentar novamente</button>
+      </div>`;
+    return;
+  }
+
+  state.people = state.people || [];
+  state.projects = state.projects || [];
+  state.tasks = state.tasks || [];
+  state.projects.forEach(p=>{
+    if(!p.teamIds) p.teamIds = [];
+    if(!p.noteItems) p.noteItems = [];
+    ensureProjectInfo(p);
+  });
+
+  remoteSnapshot = buildAllTables();
+  loaded = true;
+  renderAll();
+}
+
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(triggerSave, 350); }
+function triggerSave(){
+  if(syncInProgress){ pendingSave = true; return; }
+  runSave();
+}
+async function runSave(){
+  syncInProgress = true;
+  await saveState();
+  syncInProgress = false;
+  if(pendingSave){ pendingSave = false; runSave(); }
+}
+async function saveState(){
+  setSyncStatus('syncing');
+  try{
+    await uploadPendingImages();
+    const tables = buildAllTables();
+    const ops = [];
+    Object.keys(tables).forEach(name=> ops.push(...diffTable(name, tables[name])));
+
+    for(const op of ops){
+      if(op.type==='upsert') await apiPost({ action:'upsert', sheet:op.sheet, record:op.record });
+      else await apiPost({ action:'delete', sheet:op.sheet, id:op.id });
+    }
+
+    remoteSnapshot = tables;
+    setSyncStatus('synced');
+  }catch(e){
+    console.error('Falha ao sincronizar com a planilha', e);
+    setSyncStatus('error');
+  }
+}
+
+/* ---------------- helpers ---------------- */
+function getPerson(id){ return state.people.find(p=>p.id===id); }
+function getProject(id){ return state.projects.find(p=>p.id===id); }
+function initials(name){ return name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+function fmtDate(d){ if(!d) return '—'; const [y,m,day] = d.split('-'); return `${day}/${m}/${y}`; }
+function isOverdue(d, status){ if(!d || status==='concluida') return false; return new Date(d+'T23:59:59') < new Date(); }
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function dayOptions(){ const arr=[]; for(let i=1;i<=31;i++){ arr.push(String(i).padStart(2,'0')); } return arr; }
+function yearOptionsFrom(dates){
+  const ys = new Set();
+  dates.forEach(d=>{ if(d) ys.add(d.split('-')[0]); });
+  const arr = Array.from(ys).sort((a,b)=>b.localeCompare(a));
+  const cy = String(new Date().getFullYear());
+  if(!arr.includes(cy)) arr.unshift(cy);
+  return arr;
+}
+function getProjectTaskUI(pid){
+  if(!projectTaskUIMap[pid]) projectTaskUIMap[pid] = { filters:{ assignee:'', priority:'', status:'', dateFrom:'', dateTo:'' }, view:'lista' };
+  return projectTaskUIMap[pid];
+}
+function getProjectNotesUI(pid){
+  if(!projectNotesUIMap[pid]) projectNotesUIMap[pid] = { filters:{ assignee:'', year:'', month:'', day:'' } };
+  return projectNotesUIMap[pid];
+}
+function ensureProjectInfo(project){
+  if(!project.info) project.info = {};
+  const info = project.info;
+  if(info.email===undefined) info.email = '';
+  if(info.phone===undefined) info.phone = '';
+  if(info.startDate===undefined) info.startDate = '';
+  if(!info.clients){
+    info.clients = [];
+    if(info.clientName){ info.clients.push({ id: uid(), name: info.clientName, birthday: '' }); }
+  }
+  delete info.clientName;
+  info.clients.forEach(c=>{
+    if(c.role===undefined) c.role = '';
+    if(c.email===undefined) c.email = '';
+    if(c.phone===undefined) c.phone = '';
+    if(c.birthday===undefined) c.birthday = '';
+  });
+  if(!info.contacts) info.contacts = [];
+  info.contacts.forEach(c=>{
+    if(c.detail!==undefined){ if(!c.obs) c.obs = c.detail; delete c.detail; }
+    if(c.role===undefined) c.role = '';
+    if(c.email===undefined) c.email = '';
+    if(c.phone===undefined) c.phone = '';
+    if(c.birthday===undefined) c.birthday = '';
+    if(c.obs===undefined) c.obs = '';
+  });
+  if(!info.systems) info.systems = [];
+  info.systems.forEach(s=>{
+    if(s.description===undefined) s.description = '';
+    if(s.obs===undefined) s.obs = '';
+    if(s.login===undefined) s.login = '';
+    if(s.password===undefined) s.password = '';
+  });
+  if(!info.banks) info.banks = [];
+  if(!info.signals) info.signals = [];
+}
+function avatarHtml(person, size, fontSize){
+  size = size || 22; fontSize = fontSize || 10;
+  if(!person) return '';
+  if(person.photo){
+    return `<img src="${person.photo}" alt="${escapeHtml(person.name)}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex:none;">`;
+  }
+  return `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${fontSize}px;background:${person.color}">${initials(person.name)}</span>`;
+}
+function projectIconHtml(project, size){
+  size = size || 10;
+  if(project.logo){
+    return `<img src="${project.logo}" alt="" style="width:${size}px;height:${size}px;border-radius:4px;object-fit:cover;flex:none;">`;
+  }
+  return `<span class="project-dot" style="background:${project.color};width:${size}px;height:${size}px;"></span>`;
+}
+function projBadgeHtml(project){
+  if(!project) return '';
+  return `<span class="proj-badge" style="border:1px solid ${project.color};color:${project.color};background:${project.color}17;">${projectIconHtml(project,9)}${escapeHtml(project.name)}</span>`;
+}
+function applyTaskFilters(tasks, filters){
+  return tasks.filter(t=>{
+    if(filters.projectId && t.projectId!==filters.projectId) return false;
+    if(filters.assignee){
+      if(filters.assignee==='__none__'){ if(t.assigneeId) return false; }
+      else if(t.assigneeId!==filters.assignee) return false;
+    }
+    if(filters.priority && t.priority!==filters.priority) return false;
+    if(filters.status && t.status!==filters.status) return false;
+    if(filters.dateFrom || filters.dateTo){
+      if(!t.dueDate) return false;
+      if(filters.dateFrom && t.dueDate < filters.dateFrom) return false;
+      if(filters.dateTo && t.dueDate > filters.dateTo) return false;
+    }
+    return true;
+  });
+}
+
+/* ---------------- render: sidebar ---------------- */
+function renderSidebar(){
+  document.getElementById('navGlobalTasks').classList.toggle('active', mainView==='tasks');
+  document.getElementById('globalTaskCount').textContent = state.tasks.length;
+
+  const pl = document.getElementById('projectList');
+  if(!state.projects.length){
+    pl.innerHTML = `<div class="empty-side-note">Nenhum projeto ainda. Clique em “+” para criar o primeiro.</div>`;
+  }else{
+    pl.innerHTML = state.projects.map(p=>`
+      <button class="project-tab ${mainView==='project' && p.id===activeProjectId?'active':''}" data-id="${p.id}">
+        ${projectIconHtml(p,10)}
+        <span class="pname">${escapeHtml(p.name)}</span>
+      </button>
+    `).join('');
+    pl.querySelectorAll('.project-tab').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        mainView='project'; activeProjectId = btn.dataset.id; activeTab = 'tarefas'; renderAll();
+      });
+    });
+  }
+
+  const peopleEl = document.getElementById('peopleList');
+  if(!state.people.length){
+    peopleEl.innerHTML = `<div class="empty-side-note">Cadastre as pessoas da sua equipe para depois atribuí-las às tarefas.</div>`;
+  }else{
+    peopleEl.innerHTML = state.people.map(p=>`
+      <div class="person-row" data-id="${p.id}" title="Editar ${escapeHtml(p.name)}">
+        ${avatarHtml(p,22,10)}
+        <span>${escapeHtml(p.name)}</span>
+      </div>
+    `).join('');
+    peopleEl.querySelectorAll('.person-row').forEach(row=>{
+      row.addEventListener('click', ()=> openPersonModal(row.dataset.id));
+    });
+  }
+}
+
+/* ---------------- render: main dispatcher ---------------- */
+function renderAll(){ renderSidebar(); renderMain(); }
+
+function renderMain(){
+  const main = document.getElementById('main');
+  if(mainView==='project'){
+    const project = getProject(activeProjectId);
+    if(project){ renderProjectView(main, project); return; }
+    mainView='tasks';
+  }
+  renderGlobalTasksView(main);
+}
+
+/* ---------------- tarefas (visão global) ---------------- */
+function taskStatsHtml(list){
+  const doing = list.filter(t=>t.status==='em_andamento').length;
+  const done = list.filter(t=>t.status==='concluida').length;
+  const overdue = list.filter(t=>isOverdue(t.dueDate,t.status)).length;
+  const hoursSum = list.reduce((sum,t)=> sum + (Number(t.estimatedHours)||0), 0);
+  const hoursLabel = Number.isInteger(hoursSum) ? hoursSum : hoursSum.toFixed(1);
+  return `
+    <div class="stat-row">
+      <div class="stat-chip"><div class="num">${list.length}</div><div class="lbl">Tarefas</div></div>
+      <div class="stat-chip"><div class="num">${doing}</div><div class="lbl">Em andamento</div></div>
+      <div class="stat-chip"><div class="num">${done}</div><div class="lbl">Concluídas</div></div>
+      <div class="stat-chip"><div class="num">${overdue}</div><div class="lbl">Atrasadas</div></div>
+      <div class="stat-chip"><div class="num">${hoursLabel}h</div><div class="lbl">Horas</div></div>
+    </div>`;
+}
+function taskRowHtml(t, showProject){
+  const person = getPerson(t.assigneeId);
+  const project = getProject(t.projectId);
+  const overdue = isOverdue(t.dueDate, t.status);
+  return `
+    <div class="task-row p-${t.priority} ${t.status==='concluida'?'done':''}" data-id="${t.id}">
+      <div style="flex:1 1 220px;min-width:160px;">
+        <div class="task-title ${t.status==='concluida'?'strike':''}">${escapeHtml(t.title)}</div>
+      </div>
+      <div class="task-meta">
+        ${showProject ? projBadgeHtml(project) : ''}
+        <span class="assignee-badge">${person ? `${avatarHtml(person,20,9)} ${escapeHtml(person.name)}` : '<span style="color:var(--ink-faint)">Sem responsável</span>'}</span>
+        <span class="date-badge ${overdue?'overdue':''}">${fmtDate(t.dueDate)}</span>
+        ${t.estimatedHours ? `<span class="hours-badge">⏱ ${t.estimatedHours}h</span>` : ''}
+        <select class="pill-select pr-${t.priority}" data-field="priority" data-id="${t.id}">
+          ${PRIORITIES.map(p=>`<option value="${p.v}" ${p.v===t.priority?'selected':''}>${p.l}</option>`).join('')}
+        </select>
+        <select class="pill-select st-${t.status}" data-field="status" data-id="${t.id}">
+          ${STATUSES.map(s=>`<option value="${s.v}" ${s.v===t.status?'selected':''}>${s.l}</option>`).join('')}
+        </select>
+      </div>
+      <div class="row-actions">
+        <button class="icon-btn" data-edit="${t.id}" title="Editar">✎</button>
+        <button class="icon-btn" data-del="${t.id}" title="Excluir">🗑</button>
+      </div>
+    </div>`;
+}
+function cardHtml(t, showProject){
+  const person = getPerson(t.assigneeId);
+  const project = getProject(t.projectId);
+  const overdue = isOverdue(t.dueDate, t.status);
+  return `
+    <div class="kanban-card p-${t.priority}" data-id="${t.id}">
+      ${showProject && project ? `<div style="margin-bottom:6px;">${projBadgeHtml(project)}</div>` : ''}
+      <div class="title">${escapeHtml(t.title)}</div>
+      <div class="foot">
+        <span class="assignee-badge">${person ? `${avatarHtml(person,18,8.5)} ${escapeHtml(person.name)}` : 'Sem responsável'}</span>
+        <span class="date-badge ${overdue?'overdue':''}">${fmtDate(t.dueDate)}</span>
+        ${t.estimatedHours ? `<span class="hours-badge">⏱ ${t.estimatedHours}h</span>` : ''}
+      </div>
+      <div class="card-actions">
+        <button class="icon-btn" data-edit="${t.id}" title="Editar">✎</button>
+        <button class="icon-btn" data-del="${t.id}" title="Excluir">🗑</button>
+      </div>
+    </div>`;
+}
+function kanbanHtml(list, showProject){
+  return `<div class="kanban-board">${STATUSES.map(s=>{
+    const items = list.filter(t=>t.status===s.v);
+    return `
+    <div class="kanban-col">
+      <div class="kanban-col-head"><span class="title">${s.l}</span><span class="count">${items.length}</span></div>
+      ${items.map(t=>cardHtml(t, showProject)).join('') || `<div style="font-size:12px;color:var(--ink-faint);padding:8px 2px;">Sem tarefas</div>`}
+    </div>`;
+  }).join('')}</div>`;
+}
+function wireTaskItemEvents(container){
+  container.querySelectorAll('select[data-field]').forEach(sel=>{
+    sel.addEventListener('change', ()=>{
+      const task = state.tasks.find(t=>t.id===sel.dataset.id);
+      task[sel.dataset.field] = sel.value;
+      scheduleSave(); renderMain();
+    });
+  });
+  container.querySelectorAll('[data-del]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      if(confirm('Excluir esta tarefa?')){
+        state.tasks = state.tasks.filter(t=>t.id!==b.dataset.del);
+        scheduleSave(); renderMain();
+      }
+    });
+  });
+  container.querySelectorAll('[data-edit]').forEach(b=>{
+    b.addEventListener('click', ()=> openTaskEditModal(b.dataset.edit));
+  });
+}
+
+function renderGlobalTasksView(main){
+  const ui = globalTaskUI;
+
+  main.innerHTML = `
+    <div class="tasks-topbar">
+      <div class="toolbar-row">
+        <div>
+          <h2 style="margin:0 0 4px;">Todas as tarefas</h2>
+          <div style="font-size:13.5px;">Cadastre suas tarefas e relacione com um projeto.</div>
+        </div>
+        <div class="view-toggle">
+          <button data-view="lista" class="${ui.view==='lista'?'active':''}">Lista</button>
+          <button data-view="kanban" class="${ui.view==='kanban'?'active':''}">Kanban</button>
+        </div>
+      </div>
+
+      <div id="globalTaskStats"></div>
+    </div>
+
+    ${state.projects.length ? `
+    <form class="task-form" id="globalTaskForm">
+      <input class="field" type="text" id="gtTitle" placeholder="Nova tarefa…" required>
+      <select class="field" id="gtProject" required>
+        <option value="">Projeto…</option>
+        ${state.projects.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}
+      </select>
+      <select class="field" id="gtAssignee"><option value="">Sem responsável</option></select>
+      <input class="field" type="date" id="gtDate">
+      <input class="field" type="number" min="0" step="0.5" id="gtHours" placeholder="Horas" style="max-width:90px;">
+      <select class="field" id="gtPriority">
+        ${PRIORITIES.map(p=>`<option value="${p.v}" ${p.v==='media'?'selected':''}>${p.l}</option>`).join('')}
+      </select>
+      <select class="field" id="gtRecur">
+        ${RECUR_OPTIONS.map(r=>`<option value="${r.v}">${r.l}</option>`).join('')}
+      </select>
+      <span class="recur-until-wrap" id="gtRecurUntilWrap" style="display:none;">
+        <span style="font-size:12px;color:var(--ink-soft);">até</span>
+        <input class="field" type="date" id="gtRecurUntil">
+      </span>
+      <button type="submit" class="btn btn-primary btn-sm">+ Adicionar</button>
+    </form>
+    ` : `<div class="empty-block">Crie um projeto primeiro para poder cadastrar tarefas.<br><button class="btn btn-primary btn-sm" style="margin-top:10px;" id="btnCreateProjectFromTasks">+ Novo projeto</button></div>`}
+
+    <div class="filter-bar" id="globalFilterBar">
+      <span class="filter-label">Filtrar por</span>
+      <select class="field" data-filter="projectId"><option value="">Todos os projetos</option>${state.projects.map(p=>`<option value="${p.id}" ${ui.filters.projectId===p.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('')}</select>
+      <select class="field" data-filter="assignee">
+        <option value="">Todos os responsáveis</option>
+        <option value="__none__" ${ui.filters.assignee==='__none__'?'selected':''}>Sem responsável</option>
+        ${state.people.map(p=>`<option value="${p.id}" ${ui.filters.assignee===p.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('')}
+      </select>
+      <select class="field" data-filter="priority">
+        <option value="">Toda prioridade</option>
+        ${PRIORITIES.map(p=>`<option value="${p.v}" ${ui.filters.priority===p.v?'selected':''}>${p.l}</option>`).join('')}
+      </select>
+      <select class="field" data-filter="status">
+        <option value="">Todo status</option>
+        ${STATUSES.map(s=>`<option value="${s.v}" ${ui.filters.status===s.v?'selected':''}>${s.l}</option>`).join('')}
+      </select>
+      <span style="font-size:11px;color:var(--ink-soft);">De</span>
+      <input class="field" type="date" data-filter="dateFrom" value="${ui.filters.dateFrom||''}" style="min-width:130px;">
+      <span style="font-size:11px;color:var(--ink-soft);">até</span>
+      <input class="field" type="date" data-filter="dateTo" value="${ui.filters.dateTo||''}" style="min-width:130px;">
+      <button type="button" class="btn btn-ghost btn-sm clear-btn" id="clearGlobalFilters">Limpar filtros</button>
+    </div>
+
+    <div id="globalTaskDisplay"></div>
+  `;
+
+  main.querySelectorAll('.view-toggle button').forEach(b=>{
+    b.addEventListener('click', ()=>{ ui.view = b.dataset.view; renderMain(); });
+  });
+  const btnCP = document.getElementById('btnCreateProjectFromTasks');
+  if(btnCP) btnCP.addEventListener('click', ()=>openProjectModal());
+
+  const form = document.getElementById('globalTaskForm');
+  if(form){
+    const projSel = document.getElementById('gtProject');
+    const assigneeSel = document.getElementById('gtAssignee');
+    assigneeSel.innerHTML = `<option value="">Sem responsável</option>` + state.people.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+    document.getElementById('gtRecur').addEventListener('change', e=>{
+      document.getElementById('gtRecurUntilWrap').style.display = e.target.value==='none' ? 'none' : 'inline-flex';
+    });
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const title = document.getElementById('gtTitle').value.trim();
+      const projectId = projSel.value;
+      if(!title || !projectId) return;
+      const assigneeId = assigneeSel.value || null;
+      const dueDate = document.getElementById('gtDate').value || null;
+      const priority = document.getElementById('gtPriority').value;
+      const estimatedHours = parseFloat(document.getElementById('gtHours').value) || null;
+      const recur = document.getElementById('gtRecur').value;
+      const recurUntil = document.getElementById('gtRecurUntil').value;
+      const dates = generateOccurrenceDates(dueDate, recur, recurUntil);
+      dates.forEach(d=>{
+        state.tasks.push({ id: uid(), projectId, title, assigneeId, dueDate: d, priority, status: 'a_fazer', estimatedHours });
+      });
+      scheduleSave(); renderMain();
+    });
+  }
+
+  const fb = document.getElementById('globalFilterBar');
+  fb.querySelectorAll('[data-filter]').forEach(sel=>{
+    sel.addEventListener('change', ()=>{ ui.filters[sel.dataset.filter] = sel.value; renderDisplay(); });
+  });
+  document.getElementById('clearGlobalFilters').addEventListener('click', ()=>{
+    ui.filters = { projectId:'', assignee:'', priority:'', status:'', dateFrom:'', dateTo:'' };
+    renderMain();
+  });
+
+  renderDisplay();
+  function renderDisplay(){
+    const list = applyTaskFilters(state.tasks, ui.filters).sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+    document.getElementById('globalTaskStats').innerHTML = taskStatsHtml(list);
+    const disp = document.getElementById('globalTaskDisplay');
+    if(!list.length){
+      disp.innerHTML = `<div class="empty-block">${state.tasks.length ? 'Nenhuma tarefa encontrada com esses filtros.' : 'Nenhuma tarefa cadastrada ainda.'}</div>`;
+      return;
+    }
+    disp.innerHTML = ui.view==='lista' ? `<div class="task-list">${list.map(t=>taskRowHtml(t,true)).join('')}</div>` : kanbanHtml(list, true);
+    wireTaskItemEvents(disp);
+  }
+}
+
+/* ---------------- edição de tarefa (modal, usado em ambas as visões) ---------------- */
+function openTaskEditModal(taskId){
+  const task = state.tasks.find(t=>t.id===taskId);
+  if(!task) return;
+  const root = document.getElementById('modalRoot');
+
+  root.innerHTML = `
+    <div class="modal-backdrop" id="backdrop">
+      <div class="modal">
+        <h3>Editar tarefa</h3>
+        <div class="form-group"><label>Título</label><input type="text" id="editTitle" value="${escapeHtml(task.title)}"></div>
+        <div class="form-group"><label>Projeto</label>
+          <select id="editProject">${state.projects.map(p=>`<option value="${p.id}" ${p.id===task.projectId?'selected':''}>${escapeHtml(p.name)}</option>`).join('')}</select>
+        </div>
+        <div class="form-group"><label>Responsável</label><select id="editAssignee"></select></div>
+        <div class="form-group"><label>Prazo</label><input type="date" id="editDate" value="${task.dueDate||''}"></div>
+        <div class="form-group"><label>Estimativa (horas)</label><input type="number" min="0" step="0.5" id="editHours" value="${task.estimatedHours||''}"></div>
+        <div class="form-group"><label>Prioridade</label>
+          <select id="editPriority">${PRIORITIES.map(p=>`<option value="${p.v}" ${p.v===task.priority?'selected':''}>${p.l}</option>`).join('')}</select>
+        </div>
+        <div class="form-group"><label>Status</label>
+          <select id="editStatus">${STATUSES.map(s=>`<option value="${s.v}" ${s.v===task.status?'selected':''}>${s.l}</option>`).join('')}</select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost btn-danger btn-sm" id="editDelete">Excluir tarefa</button>
+          <div class="modal-actions-right">
+            <button class="btn btn-ghost btn-sm" id="editCancel">Cancelar</button>
+            <button class="btn btn-primary btn-sm" id="editSave">Salvar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  const projSel = document.getElementById('editProject');
+  const assigneeSel = document.getElementById('editAssignee');
+  assigneeSel.innerHTML = `<option value="">Sem responsável</option>` + state.people.map(p=>`<option value="${p.id}" ${p.id===task.assigneeId?'selected':''}>${escapeHtml(p.name)}</option>`).join('');
+
+  document.getElementById('backdrop').addEventListener('click', e=>{ if(e.target.id==='backdrop') closeModal(); });
+  document.getElementById('editCancel').addEventListener('click', closeModal);
+  document.getElementById('editDelete').addEventListener('click', ()=>{
+    if(confirm('Excluir esta tarefa?')){
+      state.tasks = state.tasks.filter(t=>t.id!==taskId);
+      scheduleSave(); closeModal(); renderMain();
+    }
+  });
+  document.getElementById('editSave').addEventListener('click', ()=>{
+    const title = document.getElementById('editTitle').value.trim();
+    if(!title) return;
+    task.title = title;
+    task.projectId = projSel.value;
+    task.assigneeId = assigneeSel.value || null;
+    task.dueDate = document.getElementById('editDate').value || null;
+    task.estimatedHours = parseFloat(document.getElementById('editHours').value) || null;
+    task.priority = document.getElementById('editPriority').value;
+    task.status = document.getElementById('editStatus').value;
+    scheduleSave(); closeModal(); renderMain();
+  });
+}
+
+/* ---------------- visão de projeto ---------------- */
+function renderProjectView(main, project){
+  main.innerHTML = `
+    <div class="project-topbar">
+      <div class="project-header">
+        <div class="project-title-row">
+          ${project.logo
+            ? `<img src="${project.logo}" class="logo-preview-square" alt="">`
+            : `<div class="logo-placeholder-square" style="background:${project.color}">${escapeHtml((project.name||'?')[0]||'?')}</div>`}
+          <div>
+            <h2>${escapeHtml(project.name)}</h2>
+            ${project.description ? `<div class="desc">${escapeHtml(project.description)}</div>` : ''}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" id="btnEditProject">Editar projeto</button>
+          <button class="btn btn-ghost btn-sm btn-danger" id="btnDeleteProject">Excluir</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn ${activeTab==='tarefas'?'active':''}" data-tab="tarefas">Tarefas</button>
+        <button class="tab-btn ${activeTab==='equipe'?'active':''}" data-tab="equipe">Equipe</button>
+        <button class="tab-btn ${activeTab==='notas'?'active':''}" data-tab="notas">Notas</button>
+        <button class="tab-btn ${activeTab==='informacoes'?'active':''}" data-tab="informacoes">Informações</button>
+      </div>
+    </div>
+
+    <div id="tabContent"></div>
+  `;
+
+  document.getElementById('btnEditProject').addEventListener('click', ()=>openProjectModal(project.id));
+  document.getElementById('btnDeleteProject').addEventListener('click', ()=>deleteProject(project.id));
+  main.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ activeTab = btn.dataset.tab; renderMain(); });
+  });
+
+  if(activeTab==='tarefas') renderProjectTasksTab(project);
+  else if(activeTab==='equipe') renderTeamTab(project);
+  else if(activeTab==='notas') renderNotesTab(project);
+  else renderInfoTab(project);
+}
+
+function renderProjectTasksTab(project){
+  const content = document.getElementById('tabContent');
+  const ui = getProjectTaskUI(project.id);
+  const projectTasks = state.tasks.filter(t=>t.projectId===project.id);
+
+  content.innerHTML = `
+    <div class="toolbar-row" style="margin-bottom:0;">
+      <div></div>
+      <div class="view-toggle">
+        <button data-view="lista" class="${ui.view==='lista'?'active':''}">Lista</button>
+        <button data-view="kanban" class="${ui.view==='kanban'?'active':''}">Kanban</button>
+      </div>
+    </div>
+
+    <div id="projTaskStats" style="margin:16px 0 18px;"></div>
+
+    <form class="task-form" id="taskForm">
+      <input class="field" type="text" id="newTaskTitle" placeholder="Nova tarefa…" required>
+      <select class="field" id="newTaskAssignee">
+        <option value="">Sem responsável</option>
+        ${state.people.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}
+      </select>
+      <input class="field" type="date" id="newTaskDate">
+      <input class="field" type="number" min="0" step="0.5" id="newTaskHours" placeholder="Horas" style="max-width:90px;">
+      <select class="field" id="newTaskPriority">
+        ${PRIORITIES.map(p=>`<option value="${p.v}" ${p.v==='media'?'selected':''}>${p.l}</option>`).join('')}
+      </select>
+      <select class="field" id="newTaskRecur">
+        ${RECUR_OPTIONS.map(r=>`<option value="${r.v}">${r.l}</option>`).join('')}
+      </select>
+      <span class="recur-until-wrap" id="newTaskRecurUntilWrap" style="display:none;">
+        <span style="font-size:12px;color:var(--ink-soft);">até</span>
+        <input class="field" type="date" id="newTaskRecurUntil">
+      </span>
+      <button type="submit" class="btn btn-primary btn-sm">+ Adicionar</button>
+    </form>
+    ${!state.people.length ? `<div class="save-indicator" style="margin:-6px 0 12px;">Dica: cadastre pessoas na barra lateral para poder atribuir responsáveis.</div>` : ''}
+
+    <div class="filter-bar" id="projFilterBar">
+      <span class="filter-label">Filtrar por</span>
+      <select class="field" data-filter="assignee">
+        <option value="">Todos os responsáveis</option>
+        <option value="__none__" ${ui.filters.assignee==='__none__'?'selected':''}>Sem responsável</option>
+        ${state.people.map(p=>`<option value="${p.id}" ${ui.filters.assignee===p.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('')}
+      </select>
+      <select class="field" data-filter="priority">
+        <option value="">Toda prioridade</option>
+        ${PRIORITIES.map(p=>`<option value="${p.v}" ${ui.filters.priority===p.v?'selected':''}>${p.l}</option>`).join('')}
+      </select>
+      <select class="field" data-filter="status">
+        <option value="">Todo status</option>
+        ${STATUSES.map(s=>`<option value="${s.v}" ${ui.filters.status===s.v?'selected':''}>${s.l}</option>`).join('')}
+      </select>
+      <span style="font-size:11px;color:var(--ink-soft);">De</span>
+      <input class="field" type="date" data-filter="dateFrom" value="${ui.filters.dateFrom||''}" style="min-width:130px;">
+      <span style="font-size:11px;color:var(--ink-soft);">até</span>
+      <input class="field" type="date" data-filter="dateTo" value="${ui.filters.dateTo||''}" style="min-width:130px;">
+      <button type="button" class="btn btn-ghost btn-sm clear-btn" id="clearProjFilters">Limpar filtros</button>
+    </div>
+
+    <div id="projTaskDisplay"></div>
+  `;
+
+  content.querySelectorAll('.view-toggle button').forEach(b=>{
+    b.addEventListener('click', ()=>{ ui.view = b.dataset.view; renderMain(); });
+  });
+
+  document.getElementById('newTaskRecur').addEventListener('change', e=>{
+    document.getElementById('newTaskRecurUntilWrap').style.display = e.target.value==='none' ? 'none' : 'inline-flex';
+  });
+
+  document.getElementById('taskForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const title = document.getElementById('newTaskTitle').value.trim();
+    if(!title) return;
+    const assigneeId = document.getElementById('newTaskAssignee').value || null;
+    const dueDate = document.getElementById('newTaskDate').value || null;
+    const priority = document.getElementById('newTaskPriority').value;
+    const estimatedHours = parseFloat(document.getElementById('newTaskHours').value) || null;
+    const recur = document.getElementById('newTaskRecur').value;
+    const recurUntil = document.getElementById('newTaskRecurUntil').value;
+    const dates = generateOccurrenceDates(dueDate, recur, recurUntil);
+    dates.forEach(d=>{
+      state.tasks.push({ id: uid(), projectId: project.id, title, assigneeId, dueDate: d, priority, status: 'a_fazer', estimatedHours });
+    });
+    scheduleSave(); renderMain();
+  });
+
+  const fb = document.getElementById('projFilterBar');
+  fb.querySelectorAll('[data-filter]').forEach(sel=>{
+    sel.addEventListener('change', ()=>{ ui.filters[sel.dataset.filter] = sel.value; renderDisplay(); });
+  });
+  document.getElementById('clearProjFilters').addEventListener('click', ()=>{
+    ui.filters = { assignee:'', priority:'', status:'', dateFrom:'', dateTo:'' };
+    renderMain();
+  });
+
+  renderDisplay();
+  function renderDisplay(){
+    const list = applyTaskFilters(projectTasks, ui.filters).sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+    document.getElementById('projTaskStats').innerHTML = taskStatsHtml(list);
+    const disp = document.getElementById('projTaskDisplay');
+    if(!list.length){
+      disp.innerHTML = `<div class="empty-block">${projectTasks.length ? 'Nenhuma tarefa encontrada com esses filtros.' : 'Nenhuma tarefa ainda. Use o campo acima para adicionar a primeira.'}</div>`;
+      return;
+    }
+    disp.innerHTML = ui.view==='lista' ? `<div class="task-list">${list.map(t=>taskRowHtml(t,false)).join('')}</div>` : kanbanHtml(list, false);
+    wireTaskItemEvents(disp);
+  }
+}
+
+/* ---------------- equipe ---------------- */
+function renderTeamTab(project){
+  const content = document.getElementById('tabContent');
+  if(!state.people.length){
+    content.innerHTML = `<div class="empty-block">Cadastre pessoas na barra lateral para poder montar a equipe do projeto.</div>`;
+    return;
+  }
+  content.innerHTML = `
+    <div class="team-grid">
+      ${state.people.map(p=>{
+        const inTeam = project.teamIds.includes(p.id);
+        return `
+        <div class="team-item">
+          ${avatarHtml(p,22,10)}
+          <span class="name">${escapeHtml(p.name)}</span>
+          <label class="checkbox-row">
+            <input type="checkbox" data-id="${p.id}" ${inTeam?'checked':''}>
+            <span style="font-size:12.5px;color:var(--ink-soft)">na equipe</span>
+          </label>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+  content.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      const pid = cb.dataset.id;
+      if(cb.checked){ if(!project.teamIds.includes(pid)) project.teamIds.push(pid); }
+      else{ project.teamIds = project.teamIds.filter(id=>id!==pid); }
+      scheduleSave();
+    });
+  });
+}
+
+/* ---------------- notas (item a item) ---------------- */
+function renderNotesTab(project){
+  const content = document.getElementById('tabContent');
+  const ui = getProjectNotesUI(project.id);
+  const team = project.teamIds.map(getPerson).filter(Boolean);
+  if(!project.noteItems) project.noteItems = [];
+  const notes = project.noteItems;
+  const years = yearOptionsFrom(notes.map(n=>n.date));
+
+  content.innerHTML = `
+    <form class="note-form" id="noteForm">
+      <div class="note-form-row">
+        <input class="field" type="date" id="noteDate" value="${today()}" style="min-width:150px;">
+        <select class="field" id="noteAuthor" style="min-width:180px;">
+          <option value="">Sem responsável</option>
+          ${state.people.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}
+        </select>
+      </div>
+      <textarea id="noteText" placeholder="Escreva a nota…" required></textarea>
+      <div><button type="submit" class="btn btn-primary btn-sm">+ Adicionar nota</button></div>
+    </form>
+
+    <div class="filter-bar" id="noteFilterBar">
+      <span class="filter-label">Filtrar por</span>
+      <select class="field" data-filter="assignee">
+        <option value="">Todos os responsáveis</option>
+        <option value="__none__" ${ui.filters.assignee==='__none__'?'selected':''}>Sem responsável</option>
+        ${state.people.map(p=>`<option value="${p.id}" ${ui.filters.assignee===p.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('')}
+      </select>
+      <select class="field" data-filter="year"><option value="">Ano</option>${years.map(y=>`<option value="${y}" ${ui.filters.year===y?'selected':''}>${y}</option>`).join('')}</select>
+      <select class="field" data-filter="month"><option value="">Mês</option>${MONTHS.map(m=>`<option value="${m.v}" ${ui.filters.month===m.v?'selected':''}>${m.l}</option>`).join('')}</select>
+      <select class="field" data-filter="day"><option value="">Dia</option>${dayOptions().map(d=>`<option value="${d}" ${ui.filters.day===d?'selected':''}>${d}</option>`).join('')}</select>
+      <button type="button" class="btn btn-ghost btn-sm clear-btn" id="clearNoteFilters">Limpar filtros</button>
+    </div>
+
+    <div class="note-items" id="noteItemsDisplay"></div>
+  `;
+
+  document.getElementById('noteForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const text = document.getElementById('noteText').value.trim();
+    if(!text) return;
+    project.noteItems.push({
+      id: uid(),
+      date: document.getElementById('noteDate').value || today(),
+      authorId: document.getElementById('noteAuthor').value || null,
+      text
+    });
+    scheduleSave(); renderMain();
+  });
+
+  const fb = document.getElementById('noteFilterBar');
+  fb.querySelectorAll('[data-filter]').forEach(sel=>{
+    sel.addEventListener('change', ()=>{ ui.filters[sel.dataset.filter] = sel.value; renderDisplay(); });
+  });
+  document.getElementById('clearNoteFilters').addEventListener('click', ()=>{
+    ui.filters = { assignee:'', year:'', month:'', day:'' };
+    renderMain();
+  });
+
+  renderDisplay();
+  function renderDisplay(){
+    const list = notes.filter(n=>{
+      if(ui.filters.assignee){
+        if(ui.filters.assignee==='__none__'){ if(n.authorId) return false; }
+        else if(n.authorId!==ui.filters.assignee) return false;
+      }
+      if(ui.filters.year || ui.filters.month || ui.filters.day){
+        if(!n.date) return false;
+        const [y,m,d] = n.date.split('-');
+        if(ui.filters.year && y!==ui.filters.year) return false;
+        if(ui.filters.month && m!==ui.filters.month) return false;
+        if(ui.filters.day && d!==ui.filters.day) return false;
+      }
+      return true;
+    }).sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+
+    const disp = document.getElementById('noteItemsDisplay');
+    if(!list.length){
+      disp.innerHTML = `<div class="empty-block">${notes.length ? 'Nenhuma nota encontrada com esses filtros.' : 'Nenhuma nota ainda. Adicione a primeira acima.'}</div>`;
+      return;
+    }
+    disp.innerHTML = list.map(n=>{
+      const author = getPerson(n.authorId);
+      return `
+      <div class="note-item" data-id="${n.id}">
+        <div class="note-item-head">
+          <div class="note-item-who">
+            ${author ? `${avatarHtml(author,22,10)} ${escapeHtml(author.name)}` : `<span style="color:var(--ink-faint)">Sem responsável</span>`}
+            <span class="note-item-date">${fmtDate(n.date)}</span>
+          </div>
+          <button class="icon-btn" data-delnote="${n.id}" title="Excluir">🗑</button>
+        </div>
+        <div class="note-item-text">${escapeHtml(n.text)}</div>
+      </div>`;
+    }).join('');
+    disp.querySelectorAll('[data-delnote]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        if(confirm('Excluir esta nota?')){
+          project.noteItems = project.noteItems.filter(n=>n.id!==b.dataset.delnote);
+          scheduleSave(); renderMain();
+        }
+      });
+    });
+  }
+}
+
+/* ---------------- informações do projeto (cliente / contatos / sistemas / banco / sinaleira) ---------------- */
+function wireListRow(container, arr, rerenderFn){
+  container.querySelectorAll('[data-field]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const row = inp.closest('[data-id]');
+      const item = arr.find(x=>x.id===row.dataset.id);
+      if(item) item[inp.dataset.field] = inp.value;
+      scheduleSave();
+    });
+  });
+  container.querySelectorAll('[data-remove]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const idx = arr.findIndex(x=>x.id===b.dataset.remove);
+      if(idx>-1) arr.splice(idx,1);
+      scheduleSave(); rerenderFn();
+    });
+  });
+}
+
+function renderInfoTab(project){
+  ensureProjectInfo(project);
+  const info = project.info;
+  const content = document.getElementById('tabContent');
+
+  content.innerHTML = `
+    <div class="info-section">
+      <h3>Dados do projeto</h3>
+      <div class="info-grid">
+        <div class="form-group"><label>Data de início do projeto</label><input type="date" class="field" id="infoStartDate" value="${info.startDate||''}"></div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-head"><h3>Clientes</h3><button type="button" class="btn btn-ghost btn-sm" id="addClient">+ Cliente</button></div>
+      <div class="list-editor" id="clientsList"></div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-head"><h3>Contatos importantes</h3><button type="button" class="btn btn-ghost btn-sm" id="addContact">+ Contato</button></div>
+      <div class="list-editor" id="contactsList"></div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-head"><h3>Sistemas do cliente</h3><button type="button" class="btn btn-ghost btn-sm" id="addSystem">+ Sistema</button></div>
+      <div class="list-editor" id="systemsList"></div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-head"><h3>Banco</h3><button type="button" class="btn btn-ghost btn-sm" id="addBank">+ Banco</button></div>
+      <div class="list-editor" id="banksList"></div>
+    </div>
+
+    <div class="info-section">
+      <h3>Sinaleira</h3>
+      <form class="signal-form" id="signalForm">
+        <select class="field" id="signalColor">
+          ${SIGNAL_COLORS.map(s=>`<option value="${s.v}">${s.l}</option>`).join('')}
+        </select>
+        <input class="field" type="date" id="signalDate" value="${today()}">
+        <button type="submit" class="btn btn-primary btn-sm">+ Registrar</button>
+      </form>
+      <div id="signalCurrent"></div>
+      <div class="signal-history" id="signalHistory"></div>
+    </div>
+  `;
+
+  document.getElementById('infoStartDate').addEventListener('change', e=>{ info.startDate = e.target.value; scheduleSave(); });
+
+  document.getElementById('addClient').addEventListener('click', ()=>{
+    info.clients.push({ id: uid(), name:'', role:'', email:'', phone:'', birthday:'' });
+    scheduleSave(); renderClients();
+  });
+  document.getElementById('addContact').addEventListener('click', ()=>{
+    info.contacts.push({ id: uid(), name:'', role:'', email:'', phone:'', birthday:'', obs:'' });
+    scheduleSave(); renderContacts();
+  });
+  document.getElementById('addSystem').addEventListener('click', ()=>{
+    info.systems.push({ id: uid(), name:'', url:'', login:'', password:'', description:'', obs:'' });
+    scheduleSave(); renderSystems();
+  });
+  document.getElementById('addBank').addEventListener('click', ()=>{
+    info.banks.push({ id: uid(), bankName:'', agency:'', account:'', unit:'' });
+    scheduleSave(); renderBanks();
+  });
+  document.getElementById('signalForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const color = document.getElementById('signalColor').value;
+    const date = document.getElementById('signalDate').value || today();
+    info.signals.push({ id: uid(), color, date });
+    scheduleSave();
+    document.getElementById('signalDate').value = today();
+    renderSignals();
+  });
+
+  renderClients();
+  renderContacts();
+  renderSystems();
+  renderBanks();
+  renderSignals();
+
+  function renderClients(){
+    const el = document.getElementById('clientsList');
+    if(!info.clients.length){ el.innerHTML = `<div class="empty-block">Nenhum cliente adicionado.</div>`; return; }
+    el.innerHTML = info.clients.map(c=>`
+      <div class="entry-card" data-id="${c.id}">
+        <div class="entry-card-top">
+          <input type="text" class="field" data-field="name" placeholder="Nome do cliente" value="${escapeHtml(c.name)}">
+          <input type="text" class="field" data-field="role" placeholder="Cargo" value="${escapeHtml(c.role)}" style="flex:1 1 140px;">
+          <button type="button" class="icon-btn" data-remove="${c.id}" title="Remover">🗑</button>
+        </div>
+        <div class="entry-card-row">
+          <input type="text" class="field" data-field="email" placeholder="E-mail" value="${escapeHtml(c.email)}">
+          <input type="text" class="field" data-field="phone" placeholder="Telefone" value="${escapeHtml(c.phone)}">
+          <input type="date" class="field" data-field="birthday" value="${c.birthday||''}" title="Aniversário">
+        </div>
+      </div>
+    `).join('');
+    wireListRow(el, info.clients, renderClients);
+  }
+
+  function renderContacts(){
+    const el = document.getElementById('contactsList');
+    if(!info.contacts.length){ el.innerHTML = `<div class="empty-block">Nenhum contato adicionado.</div>`; return; }
+    el.innerHTML = info.contacts.map(c=>`
+      <div class="entry-card" data-id="${c.id}">
+        <div class="entry-card-top">
+          <input type="text" class="field" data-field="name" placeholder="Nome do contato" value="${escapeHtml(c.name)}">
+          <input type="text" class="field" data-field="role" placeholder="Cargo" value="${escapeHtml(c.role)}" style="flex:1 1 140px;">
+          <button type="button" class="icon-btn" data-remove="${c.id}" title="Remover">🗑</button>
+        </div>
+        <div class="entry-card-row">
+          <input type="text" class="field" data-field="email" placeholder="E-mail" value="${escapeHtml(c.email)}">
+          <input type="text" class="field" data-field="phone" placeholder="Telefone" value="${escapeHtml(c.phone)}">
+          <input type="date" class="field" data-field="birthday" value="${c.birthday||''}" title="Aniversário">
+        </div>
+        <textarea class="field" data-field="obs" placeholder="Observações">${escapeHtml(c.obs)}</textarea>
+      </div>
+    `).join('');
+    wireListRow(el, info.contacts, renderContacts);
+  }
+
+  function renderSystems(){
+    const el = document.getElementById('systemsList');
+    if(!info.systems.length){ el.innerHTML = `<div class="empty-block">Nenhum sistema adicionado.</div>`; return; }
+    el.innerHTML = info.systems.map(s=>`
+      <div class="entry-card" data-id="${s.id}">
+        <div class="entry-card-top">
+          <input type="text" class="field" data-field="name" placeholder="Nome do sistema" value="${escapeHtml(s.name)}">
+          <input type="text" class="field" data-field="url" placeholder="https://..." value="${escapeHtml(s.url)}">
+          ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener" class="icon-btn" title="Abrir link">↗</a>` : ''}
+          <button type="button" class="icon-btn" data-remove="${s.id}" title="Remover">🗑</button>
+        </div>
+        <div class="entry-card-row">
+          <input type="text" class="field" data-field="login" placeholder="Login" value="${escapeHtml(s.login)}" autocomplete="off">
+          <input type="password" class="field" data-field="password" placeholder="Senha" value="${escapeHtml(s.password)}" autocomplete="new-password">
+        </div>
+        <input type="text" class="field" data-field="description" placeholder="Descrição" value="${escapeHtml(s.description)}">
+        <textarea class="field" data-field="obs" placeholder="Observações">${escapeHtml(s.obs)}</textarea>
+      </div>
+    `).join('');
+    wireListRow(el, info.systems, renderSystems);
+    el.querySelectorAll('[data-field="url"]').forEach(inp=>{
+      inp.addEventListener('blur', ()=>{
+        const row = inp.closest('.entry-card');
+        let link = row.querySelector('a.icon-btn');
+        const removeBtn = row.querySelector('[data-remove]');
+        if(inp.value){
+          if(!link){
+            link = document.createElement('a');
+            link.className = 'icon-btn'; link.target = '_blank'; link.rel = 'noopener'; link.title = 'Abrir link'; link.textContent = '↗';
+            row.querySelector('.entry-card-top').insertBefore(link, removeBtn);
+          }
+          link.href = inp.value;
+        }else if(link){ link.remove(); }
+      });
+    });
+  }
+
+  function renderBanks(){
+    const el = document.getElementById('banksList');
+    if(!info.banks.length){ el.innerHTML = `<div class="empty-block">Nenhuma conta bancária adicionada.</div>`; return; }
+    el.innerHTML = info.banks.map(b=>`
+      <div class="list-row" data-id="${b.id}">
+        <input type="text" class="field" data-field="bankName" placeholder="Nome do banco" value="${escapeHtml(b.bankName)}">
+        <input type="text" class="field" data-field="agency" placeholder="Agência" value="${escapeHtml(b.agency)}" style="flex:0 1 120px;">
+        <input type="text" class="field" data-field="account" placeholder="Conta" value="${escapeHtml(b.account)}" style="flex:0 1 140px;">
+        <input type="text" class="field" data-field="unit" placeholder="Unidade" value="${escapeHtml(b.unit)}" style="flex:0 1 120px;">
+        <button type="button" class="icon-btn" data-remove="${b.id}" title="Remover">🗑</button>
+      </div>
+    `).join('');
+    wireListRow(el, info.banks, renderBanks);
+  }
+
+  function renderSignals(){
+    const sorted = [...info.signals].sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+    const currentEl = document.getElementById('signalCurrent');
+    if(!sorted.length){
+      currentEl.innerHTML = `<div class="save-indicator" style="margin-bottom:12px;">Nenhum registro ainda.</div>`;
+    }else{
+      const cur = sorted[0];
+      const meta = signalMeta(cur.color);
+      currentEl.innerHTML = `<div class="signal-current-badge" style="background:${meta.hex}1a;border-color:${meta.hex};color:${meta.hex};">
+        <span class="signal-dot" style="background:${meta.hex}"></span> Status atual: <strong>${meta.l}</strong> — ${fmtDate(cur.date)}
+      </div>`;
+    }
+    const histEl = document.getElementById('signalHistory');
+    if(!sorted.length){ histEl.innerHTML = ''; return; }
+    histEl.innerHTML = sorted.map(s=>{
+      const meta = signalMeta(s.color);
+      return `<div class="signal-history-row">
+        <span class="signal-dot" style="background:${meta.hex}"></span>
+        <span class="signal-history-label">${meta.l}</span>
+        <span class="date-badge">${fmtDate(s.date)}</span>
+        <button type="button" class="icon-btn" data-remove-signal="${s.id}" title="Remover registro">🗑</button>
+      </div>`;
+    }).join('');
+    histEl.querySelectorAll('[data-remove-signal]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        info.signals = info.signals.filter(s=>s.id!==b.dataset.removeSignal);
+        scheduleSave(); renderSignals();
+      });
+    });
+  }
+}
+
+/* ---------------- modais: pessoa ---------------- */
+function openPersonModal(personId){
+  const editing = !!personId;
+  const person = editing ? getPerson(personId) : null;
+  let selectedColor = person ? person.color : PALETTE[state.people.length % PALETTE.length];
+  let selectedPhoto = person ? (person.photo || null) : null;
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-backdrop" id="backdrop">
+      <div class="modal">
+        <h3>${editing?'Editar pessoa':'Nova pessoa'}</h3>
+        <div class="form-group">
+          <label>Nome</label>
+          <input type="text" id="personName" value="${editing?escapeHtml(person.name):''}" placeholder="Ex: Marina Souza">
+        </div>
+        <div class="form-group">
+          <label>Foto</label>
+          <div class="photo-upload-row">
+            <div id="personPhotoPreview"></div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <input type="file" accept="image/*" id="personPhotoInput">
+              <div id="personPhotoRemoveWrap"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Cor (usada quando não há foto)</label>
+          <div class="swatches" id="personSwatches">
+            ${PALETTE.map(c=>`<span class="swatch ${c===selectedColor?'selected':''}" data-color="${c}" style="background:${c}"></span>`).join('')}
+          </div>
+        </div>
+        <div class="modal-actions">
+          ${editing?`<button class="btn btn-ghost btn-danger btn-sm" id="personDelete">Excluir</button>`:'<span></span>'}
+          <div class="modal-actions-right">
+            <button class="btn btn-ghost btn-sm" id="personCancel">Cancelar</button>
+            <button class="btn btn-primary btn-sm" id="personSave">Salvar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  const photoPreviewEl = document.getElementById('personPhotoPreview');
+  const photoRemoveWrap = document.getElementById('personPhotoRemoveWrap');
+  function updatePersonPhotoPreview(){
+    const nameVal = document.getElementById('personName').value.trim();
+    photoPreviewEl.innerHTML = selectedPhoto
+      ? `<img src="${selectedPhoto}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;">`
+      : `<span class="avatar" style="width:56px;height:56px;font-size:20px;background:${selectedColor}">${nameVal?initials(nameVal):'?'}</span>`;
+    photoRemoveWrap.innerHTML = selectedPhoto ? `<button type="button" class="btn btn-ghost btn-sm" id="removePersonPhoto">Remover foto</button>` : '';
+    const rb = document.getElementById('removePersonPhoto');
+    if(rb) rb.addEventListener('click', ()=>{ selectedPhoto = null; document.getElementById('personPhotoInput').value=''; updatePersonPhotoPreview(); });
+  }
+  updatePersonPhotoPreview();
+  document.getElementById('personPhotoInput').addEventListener('change', e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{ selectedPhoto = reader.result; updatePersonPhotoPreview(); };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('personName').addEventListener('input', ()=>{ if(!selectedPhoto) updatePersonPhotoPreview(); });
+
+  document.getElementById('backdrop').addEventListener('click', e=>{ if(e.target.id==='backdrop') closeModal(); });
+  document.getElementById('personCancel').addEventListener('click', closeModal);
+  document.querySelectorAll('#personSwatches .swatch').forEach(sw=>{
+    sw.addEventListener('click', ()=>{
+      selectedColor = sw.dataset.color;
+      document.querySelectorAll('#personSwatches .swatch').forEach(s=>s.classList.remove('selected'));
+      sw.classList.add('selected');
+      updatePersonPhotoPreview();
+    });
+  });
+  if(editing){
+    document.getElementById('personDelete').addEventListener('click', ()=>{
+      if(confirm('Excluir esta pessoa? Ela será removida das equipes dos projetos.')){
+        state.people = state.people.filter(p=>p.id!==personId);
+        state.projects.forEach(p=> p.teamIds = p.teamIds.filter(id=>id!==personId));
+        state.tasks.forEach(t=> { if(t.assigneeId===personId) t.assigneeId=null; });
+        state.projects.forEach(p=> (p.noteItems||[]).forEach(n=>{ if(n.authorId===personId) n.authorId=null; }));
+        scheduleSave(); closeModal(); renderAll();
+      }
+    });
+  }
+  document.getElementById('personSave').addEventListener('click', ()=>{
+    const name = document.getElementById('personName').value.trim();
+    if(!name) return;
+    if(editing){ person.name = name; person.color = selectedColor; person.photo = selectedPhoto || null; }
+    else{ state.people.push({ id: uid(), name, color: selectedColor, photo: selectedPhoto || null }); }
+    scheduleSave(); closeModal(); renderAll();
+  });
+}
+
+/* ---------------- modais: projeto ---------------- */
+function openProjectModal(projectId){
+  const editing = !!projectId;
+  const project = editing ? getProject(projectId) : null;
+  let selectedColor = project ? project.color : PALETTE[state.projects.length % PALETTE.length];
+  let selectedLogo = project ? (project.logo || null) : null;
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-backdrop" id="backdrop">
+      <div class="modal">
+        <h3>${editing?'Editar projeto':'Novo projeto'}</h3>
+        <div class="form-group">
+          <label>Nome do projeto</label>
+          <input type="text" id="projName" value="${editing?escapeHtml(project.name):''}" placeholder="Ex: Lançamento Q3">
+        </div>
+        <div class="form-group">
+          <label>Descrição (opcional)</label>
+          <textarea id="projDesc" placeholder="Do que se trata este projeto?">${editing?escapeHtml(project.description||''):''}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Logo do projeto</label>
+          <div class="photo-upload-row">
+            <div id="projLogoPreview"></div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <input type="file" accept="image/*" id="projLogoInput">
+              <div id="projLogoRemoveWrap"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Cor (usada quando não há logo)</label>
+          <div class="swatches" id="projSwatches">
+            ${PALETTE.map(c=>`<span class="swatch ${c===selectedColor?'selected':''}" data-color="${c}" style="background:${c}"></span>`).join('')}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Equipe</label>
+          ${state.people.length ? `
+            <div class="checklist" id="projTeam">
+              ${state.people.map(p=>`
+                <label><input type="checkbox" value="${p.id}" ${editing && project.teamIds.includes(p.id)?'checked':''}> ${escapeHtml(p.name)}</label>
+              `).join('')}
+            </div>
+          ` : `<div class="save-indicator">Nenhuma pessoa cadastrada ainda — você pode adicionar a equipe depois.</div>`}
+        </div>
+        <div class="modal-actions">
+          <span></span>
+          <div class="modal-actions-right">
+            <button class="btn btn-ghost btn-sm" id="projCancel">Cancelar</button>
+            <button class="btn btn-primary btn-sm" id="projSave">Salvar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  const logoPreviewEl = document.getElementById('projLogoPreview');
+  const logoRemoveWrap = document.getElementById('projLogoRemoveWrap');
+  function updateProjLogoPreview(){
+    const nameVal = document.getElementById('projName').value.trim();
+    logoPreviewEl.innerHTML = selectedLogo
+      ? `<img src="${selectedLogo}" class="logo-preview-square">`
+      : `<div class="logo-placeholder-square" style="background:${selectedColor}">${escapeHtml((nameVal||'?')[0]||'?')}</div>`;
+    logoRemoveWrap.innerHTML = selectedLogo ? `<button type="button" class="btn btn-ghost btn-sm" id="removeProjLogo">Remover logo</button>` : '';
+    const rb = document.getElementById('removeProjLogo');
+    if(rb) rb.addEventListener('click', ()=>{ selectedLogo = null; document.getElementById('projLogoInput').value=''; updateProjLogoPreview(); });
+  }
+  updateProjLogoPreview();
+  document.getElementById('projLogoInput').addEventListener('change', e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{ selectedLogo = reader.result; updateProjLogoPreview(); };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('projName').addEventListener('input', ()=>{ if(!selectedLogo) updateProjLogoPreview(); });
+
+  document.getElementById('backdrop').addEventListener('click', e=>{ if(e.target.id==='backdrop') closeModal(); });
+  document.getElementById('projCancel').addEventListener('click', closeModal);
+  document.querySelectorAll('#projSwatches .swatch').forEach(sw=>{
+    sw.addEventListener('click', ()=>{
+      selectedColor = sw.dataset.color;
+      document.querySelectorAll('#projSwatches .swatch').forEach(s=>s.classList.remove('selected'));
+      sw.classList.add('selected');
+      updateProjLogoPreview();
+    });
+  });
+  document.getElementById('projSave').addEventListener('click', ()=>{
+    const name = document.getElementById('projName').value.trim();
+    if(!name) return;
+    const description = document.getElementById('projDesc').value.trim();
+    const checked = Array.from(document.querySelectorAll('#projTeam input:checked')).map(c=>c.value);
+    if(editing){
+      project.name = name; project.description = description;
+      project.color = selectedColor; project.teamIds = checked; project.logo = selectedLogo || null;
+    }else{
+      const np = { id: uid(), name, description, color: selectedColor, logo: selectedLogo || null, teamIds: checked, noteItems: [], info: {} };
+      ensureProjectInfo(np);
+      state.projects.push(np);
+      mainView = 'project'; activeProjectId = np.id; activeTab = 'tarefas';
+    }
+    scheduleSave(); closeModal(); renderAll();
+  });
+}
+
+function deleteProject(projectId){
+  if(!confirm('Excluir este projeto e todas as suas tarefas e notas?')) return;
+  state.projects = state.projects.filter(p=>p.id!==projectId);
+  state.tasks = state.tasks.filter(t=>t.projectId!==projectId);
+  if(activeProjectId===projectId){ mainView='tasks'; activeProjectId=null; }
+  scheduleSave(); renderAll();
+}
+
+function closeModal(){ document.getElementById('modalRoot').innerHTML = ''; }
+
+/* ---------------- init ---------------- */
+document.getElementById('btnNewProject').addEventListener('click', ()=>openProjectModal());
+document.getElementById('btnNewPerson').addEventListener('click', ()=>openPersonModal());
+document.getElementById('navGlobalTasks').addEventListener('click', ()=>{ mainView='tasks'; renderAll(); });
+
+document.getElementById('main').innerHTML = `<div class="empty-block" style="margin-top:60px;">Carregando…</div>`;
+loadState();
+</script>
+</body>
+</html>
